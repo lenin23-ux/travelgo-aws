@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — TravelGo AWS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark">T</span>
+        <span>TravelGo</span>
+        <span class="brand-badge">AWS</span>
+      </a>
+      <nav class="nav-links">
+        <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+        <a href="{{ url_for('search', travel_type='all') }}" class="nav-link">Explore</a>
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container flash-stack">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <h1>Welcome back</h1>
+        <p class="lead">Sign in to manage your bookings, pick seats, and receive trip alerts.</p>
+
+        <form method="POST" action="{{ url_for('login') }}" class="auth-form">
+          {% if next_url %}
+            <input type="hidden" name="next" value="{{ next_url }}">
+          {% endif %}
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" required autofocus>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block">Sign In</button>
+        </form>
+
+        <div class="auth-footer">
+          New to TravelGo? <a href="{{ url_for('register') }}"><strong>Create an account</strong></a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>TravelGo AWS</strong> · Unified Cloud Travel Booking Platform</div>
+      <div>&copy; {{ current_year }} TravelGo AWS</div>
+    </div>
+  </footer>
+</body>
+</html>

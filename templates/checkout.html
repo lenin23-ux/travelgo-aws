@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — {{ item.provider_name }} | TravelGo AWS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark">T</span>
+        <span>TravelGo</span>
+        <span class="brand-badge">AWS</span>
+      </a>
+      <nav class="nav-links">
+        <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+        <a href="{{ url_for('search', travel_type='bus') }}" class="nav-link">Buses</a>
+        <a href="{{ url_for('search', travel_type='train') }}" class="nav-link {% if item.travel_type == 'train' %}active{% endif %}">Trains</a>
+        <a href="{{ url_for('search', travel_type='flight') }}" class="nav-link {% if item.travel_type == 'flight' %}active{% endif %}">Flights</a>
+        <a href="{{ url_for('search', travel_type='hotel', hotel_category='all') }}" class="nav-link {% if item.travel_type == 'hotel' %}active{% endif %}">Hotels</a>
+        {% if current_user %}
+          <a href="{{ url_for('my_bookings') }}" class="nav-link">My Bookings</a>
+          <div class="nav-user">
+            <span>Hi, <strong>{{ current_user.full_name }}</strong></span>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
+          </div>
+        {% else %}
+          <a href="{{ url_for('login', next=request.path) }}" class="btn btn-outline btn-sm">Login</a>
+          <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="results-header">
+      <div class="container">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+          <span class="badge badge-{{ item.travel_type }}" style="background: rgba(255,255,255,0.2); color: #fff;">{{ item.travel_type | title }} Checkout</span>
+          {% if item.travel_type == 'hotel' %}
+            <span class="badge badge-{{ item.category }}">{{ item.category }}</span>
+          {% endif %}
+        </div>
+        <h1>{{ item.provider_name }}</h1>
+        <p>
+          {% if item.travel_type == 'hotel' %}
+            {{ item.destination }} · {{ item.address }}
+          {% else %}
+            {{ item.origin }} ({{ item.departure }}) → {{ item.destination }} ({{ item.arrival }}) · {{ item.duration }}
+          {% endif %}
+        </p>
+      </div>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container flash-stack">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="section section-tight">
+      <div class="container">
+        <div class="booking-layout">
+          <div class="card">
+            <h2 style="margin: 0 0 6px; color: var(--brand-dark);">Booking Details</h2>
+            <p class="inline-note" style="margin-bottom: 18px;">{{ item.subtitle }} · ★ {{ item.rating }}</p>
+
+            <form id="checkout-form" method="POST" action="{{ url_for('book_item', travel_type=item.travel_type, item_id=item.id) }}" data-type="{{ item.travel_type }}" data-unit-price="{{ item.price }}" style="display: flex; flex-direction: column; gap: 16px;">
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="travel_date">
+                    {% if item.travel_type == 'hotel' %}Check-in Date{% else %}Travel Date{% endif %}
+                  </label>
+                  <input type="date" id="travel_date" name="travel_date" class="form-control" value="{{ travel_date }}" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="guests_or_passengers">
+                    {% if item.travel_type == 'hotel' %}Number of Guests{% else %}Number of Passengers{% endif %}
+                  </label>
+                  <input type="number" id="guests_or_passengers" name="guests_or_passengers" class="form-control" min="1" max="9" value="1" required>
+                </div>
+              </div>
+
+              {% if item.travel_type == 'hotel' %}
+                <div class="form-group">
+                  <label for="nights">Number of Nights</label>
+                  <input type="number" id="nights" name="nights" class="form-control" min="1" max="30" value="1" required>
+                  <span class="inline-note">1 room accommodates up to 2 guests automatically.</span>
+                </div>
+              {% endif %}
+
+              <div class="form-group">
+                <label for="preference">
+                  {% if item.travel_type == 'hotel' %}Room Type{% elif item.travel_type == 'train' %}Class Preference{% else %}Seat Preference{% endif %}
+                </label>
+                <select id="preference" name="preference" class="form-control">
+                  {% for opt in item.get('options', ['Standard']) %}
+                    <option value="{{ opt }}">{{ opt }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="amenity-list">
+                {% for amenity in item.amenities %}
+                  <span class="amenity-chip">{{ amenity }}</span>
+                {% endfor %}
+              </div>
+
+              {% if current_user %}
+                <div class="card" style="background: var(--surface-alt); box-shadow: none; padding: 14px 16px;">
+                  <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">Booking Contact</div>
+                  <div style="font-weight: 700;">{{ current_user.full_name }}</div>
+                  <div class="inline-note" style="margin: 2px 0 0;">{{ current_user.email }} · {{ current_user.phone or 'No phone on file' }}</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-block">
+                  Confirm {{ item.travel_type | title }} Booking
+                </button>
+              {% else %}
+                <a href="{{ url_for('login', next=request.full_path if request.query_string else request.path) }}" class="btn btn-brand btn-lg btn-block">
+                  Sign In to Confirm Booking
+                </a>
+                <p class="inline-note" style="text-align: center;">You must be signed in to save a booking to DynamoDB.</p>
+              {% endif %}
+            </form>
+          </div>
+
+          <aside class="card summary-card">
+            <h2 style="margin: 0 0 14px; color: var(--brand-dark);">Fare Breakdown</h2>
+            <div class="summary-row">
+              <span class="label">Provider</span>
+              <strong>{{ item.provider_name }}</strong>
+            </div>
+            <div class="summary-row">
+              <span class="label">Travel Mode</span>
+              <span class="badge badge-{{ item.travel_type }}">{{ item.travel_type }}</span>
+            </div>
+            {% if item.travel_type == 'hotel' %}
+              <div class="summary-row">
+                <span class="label">Hotel Category</span>
+                <span class="badge badge-{{ item.category }}">{{ item.category }}</span>
+              </div>
+              <div class="summary-row">
+                <span class="label">City</span>
+                <strong>{{ item.destination }}</strong>
+              </div>
+              <div class="summary-row">
+                <span class="label">Rate per Room / Night</span>
+                <strong>{{ item.price | inr }}</strong>
+              </div>
+              <div class="summary-row">
+                <span class="label">Rooms × Nights</span>
+                <strong id="rooms-nights-display">1 room × 1 night</strong>
+              </div>
+            {% else %}
+              <div class="summary-row">
+                <span class="label">Route</span>
+                <strong>{{ item.origin }} → {{ item.destination }}</strong>
+              </div>
+              <div class="summary-row">
+                <span class="label">Timing</span>
+                <strong>{{ item.departure }} – {{ item.arrival }}</strong>
+              </div>
+              <div class="summary-row">
+                <span class="label">Fare per Passenger</span>
+                <strong>{{ item.price | inr }}</strong>
+              </div>
+              <div class="summary-row">
+                <span class="label">Passengers</span>
+                <strong id="passenger-count-display">1</strong>
+              </div>
+            {% endif %}
+
+            <div class="summary-total">
+              <span style="font-weight: 700; color: var(--text-muted);">Total Amount</span>
+              <span class="amount" id="checkout-total-display">{{ item.price | inr }}</span>
+            </div>
+
+            <p class="inline-note" style="margin-top: 10px;">
+              Stored as an exact integer/Decimal in DynamoDB table <code>Bookings</code> with a real-time SNS email alert.
+            </p>
+
+            <div style="margin-top: 14px; text-align: center;">
+              <a href="{{ url_for('search', travel_type=item.travel_type, destination=item.destination, travel_date=travel_date) }}" class="btn btn-outline btn-sm">← Back to Results</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>TravelGo AWS</strong> · Unified Cloud Travel Booking Platform</div>
+      <div>&copy; {{ current_year }} TravelGo AWS</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const form = document.getElementById("checkout-form");
+      if (!form) return;
+      const type = form.dataset.type;
+      const unitPrice = parseInt(form.dataset.unitPrice || "0", 10);
+      const countInput = document.getElementById("guests_or_passengers");
+      const nightsInput = document.getElementById("nights");
+      const totalEl = document.getElementById("checkout-total-display");
+      const passengerEl = document.getElementById("passenger-count-display");
+      const roomsNightsEl = document.getElementById("rooms-nights-display");
+
+      function updateTotal() {
+        const count = Math.max(1, Math.min(9, parseInt(countInput.value || "1", 10)));
+        if (type === "hotel") {
+          const nights = Math.max(1, Math.min(30, parseInt((nightsInput && nightsInput.value) || "1", 10)));
+          const rooms = Math.max(1, Math.ceil(count / 2));
+          if (roomsNightsEl) {
+            roomsNightsEl.textContent = rooms + (rooms === 1 ? " room" : " rooms") + " × " + nights + (nights === 1 ? " night" : " nights");
+          }
+          totalEl.textContent = "₹" + (unitPrice * nights * rooms).toLocaleString("en-IN");
+        } else {
+          if (passengerEl) passengerEl.textContent = String(count);
+          totalEl.textContent = "₹" + (unitPrice * count).toLocaleString("en-IN");
+        }
+      }
+
+      countInput.addEventListener("input", updateTotal);
+      if (nightsInput) nightsInput.addEventListener("input", updateTotal);
+      updateTotal();
+    })();
+  </script>
+</body>
+</html>

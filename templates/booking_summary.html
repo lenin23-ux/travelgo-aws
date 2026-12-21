@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Summary {{ booking['Booking ID'] }} — TravelGo AWS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark">T</span>
+        <span>TravelGo</span>
+        <span class="brand-badge">AWS</span>
+      </a>
+      <nav class="nav-links">
+        <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+        <a href="{{ url_for('search', travel_type='all') }}" class="nav-link">Explore</a>
+        <a href="{{ url_for('my_bookings') }}" class="nav-link active">My Bookings</a>
+        {% if current_user %}
+          <div class="nav-user">
+            <span>Hi, <strong>{{ current_user.full_name }}</strong></span>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
+          </div>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container flash-stack">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="section">
+      <div class="container">
+        <article class="ticket-card">
+          <div class="ticket-header {% if booking.status == 'CANCELLED' %}cancelled{% endif %}">
+            <div>
+              <div style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; font-weight: 700;">
+                Booking Confirmation Summary
+              </div>
+              <div class="ticket-id">{{ booking['Booking ID'] }}</div>
+              <div style="margin-top: 6px; font-size: 0.94rem; opacity: 0.92;">
+                {{ booking.provider_name }}
+              </div>
+            </div>
+
+            <div style="text-align: right;">
+              {% if booking.status == 'CONFIRMED' %}
+                <span class="badge badge-confirmed" style="font-size: 0.85rem; padding: 6px 14px;">✓ CONFIRMED</span>
+              {% else %}
+                <span class="badge badge-cancelled" style="font-size: 0.85rem; padding: 6px 14px;">✕ CANCELLED</span>
+              {% endif %}
+              <div style="margin-top: 10px; font-size: 1.7rem; font-weight: 800;">
+                {{ booking.total_price | inr }}
+              </div>
+            </div>
+          </div>
+
+          <div class="ticket-body">
+            <div class="detail-grid">
+              <div class="detail-item">
+                <div class="k">Booking ID</div>
+                <div class="v">{{ booking['Booking ID'] }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="k">Passenger / Guest Email</div>
+                <div class="v">{{ booking.Email }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="k">Travel Type</div>
+                <div class="v"><span class="badge badge-{{ booking.travel_type }}">{{ booking.travel_type }}</span></div>
+              </div>
+              <div class="detail-item">
+                <div class="k">Hotel Category</div>
+                <div class="v">
+                  {% if booking.hotel_category and booking.hotel_category != 'N/A' %}
+                    <span class="badge badge-{{ booking.hotel_category }}">{{ booking.hotel_category }}</span>
+                  {% else %}
+                    N/A
+                  {% endif %}
+                </div>
+              </div>
+              <div class="detail-item">
+                <div class="k">Origin</div>
+                <div class="v">{{ booking.origin }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="k">Destination / City</div>
+                <div class="v">{{ booking.destination }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="k">Travel / Check-in Date</div>
+                <div class="v">{{ booking.travel_date }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="k">Selected Seats / Room</div>
+                <div class="v">{{ booking.selected_seats }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="k">Guests / Passengers</div>
+                <div class="v">{{ booking.guests_or_passengers }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="k">Total Price</div>
+                <div class="v" style="color: var(--brand-dark);">{{ booking.total_price | inr }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="k">Status</div>
+                <div class="v">{{ booking.status }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="k">Created At</div>
+                <div class="v">{{ booking.created_at | short_dt }}</div>
+              </div>
+            </div>
+
+            <div class="ticket-actions">
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="{{ url_for('my_bookings') }}" class="btn btn-brand">View All My Bookings</a>
+                <button type="button" onclick="window.print()" class="btn btn-outline">Print Ticket</button>
+                <a href="{{ url_for('index') }}" class="btn btn-outline">Book Another Trip</a>
+              </div>
+
+              {% if booking.status == 'CONFIRMED' %}
+                <form method="POST" action="{{ url_for('cancel_booking', booking_id=booking['Booking ID']) }}" onsubmit="return confirm('Cancel booking {{ booking['Booking ID'] }}? An SNS cancellation alert will be sent.');">
+                  <button type="submit" class="btn btn-danger">Cancel Booking</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>TravelGo AWS</strong> · Unified Cloud Travel Booking Platform</div>
+      <div>&copy; {{ current_year }} TravelGo AWS</div>
+    </div>
+  </footer>
+</body>
+</html>

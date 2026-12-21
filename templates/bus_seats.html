@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Select Bus Seats (A1–D4) — {{ item.provider_name }} | TravelGo AWS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark">T</span>
+        <span>TravelGo</span>
+        <span class="brand-badge">AWS</span>
+      </a>
+      <nav class="nav-links">
+        <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+        <a href="{{ url_for('search', travel_type='bus', travel_date=travel_date) }}" class="nav-link active">Buses</a>
+        <a href="{{ url_for('search', travel_type='train') }}" class="nav-link">Trains</a>
+        <a href="{{ url_for('search', travel_type='flight') }}" class="nav-link">Flights</a>
+        <a href="{{ url_for('search', travel_type='hotel', hotel_category='all') }}" class="nav-link">Hotels</a>
+        {% if current_user %}
+          <a href="{{ url_for('my_bookings') }}" class="nav-link">My Bookings</a>
+          <div class="nav-user">
+            <span>Hi, <strong>{{ current_user.full_name }}</strong></span>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
+          </div>
+        {% else %}
+          <a href="{{ url_for('login', next=request.path) }}" class="btn btn-outline btn-sm">Login</a>
+          <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="results-header">
+      <div class="container">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+          <span class="badge badge-bus" style="background: rgba(255,255,255,0.2); color: #fff;">Bus Seat Selection</span>
+          <span style="font-size: 0.85rem; opacity: 0.88;">{{ item.id }}</span>
+        </div>
+        <h1>{{ item.provider_name }}</h1>
+        <p>{{ item.origin }} ({{ item.departure }}) → {{ item.destination }} ({{ item.arrival }}) · {{ item.duration }} · Travel Date: <strong>{{ travel_date }}</strong></p>
+      </div>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container flash-stack">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="section section-tight">
+      <div class="container">
+        <div class="booking-layout">
+          <!-- Interactive Bus Coach Layout -->
+          <div class="card">
+            <h2 style="margin: 0 0 4px; color: var(--brand-dark);">Choose Your Seats (A1–D4)</h2>
+            <p class="inline-note">Click any available seat to select up to {{ max_seats }} seats. Window seats are columns 1 and 4.</p>
+
+            <div class="coach-frame">
+              <div class="coach-front">
+                <span>Front · Entry Door</span>
+                <span class="steering" title="Driver">🛞</span>
+              </div>
+
+              <div id="seat-grid" class="seat-grid" data-unit-price="{{ item.price }}" data-max-seats="{{ max_seats }}">
+                {% for row in seat_rows %}
+                  <div class="seat-row">
+                    <span class="row-label">{{ row }}</span>
+                    {% for col in [1, 2] %}
+                      {% set code = row ~ col %}
+                      {% set is_booked = code in booked_seats %}
+                      <button
+                        type="button"
+                        class="seat-btn {% if is_booked %}booked{% endif %}"
+                        data-seat="{{ code }}"
+                        aria-label="Seat {{ code }}{% if is_booked %} (Booked){% else %} (Available){% endif %}"
+                        aria-pressed="false"
+                        {% if is_booked %}disabled{% endif %}
+                      >{{ code }}</button>
+                    {% endfor %}
+                    <span class="aisle-gap" aria-hidden="true">|</span>
+                    {% for col in [3, 4] %}
+                      {% set code = row ~ col %}
+                      {% set is_booked = code in booked_seats %}
+                      <button
+                        type="button"
+                        class="seat-btn {% if is_booked %}booked{% endif %}"
+                        data-seat="{{ code }}"
+                        aria-label="Seat {{ code }}{% if is_booked %} (Booked){% else %} (Available){% endif %}"
+                        aria-pressed="false"
+                        {% if is_booked %}disabled{% endif %}
+                      >{{ code }}</button>
+                    {% endfor %}
+                  </div>
+                {% endfor %}
+              </div>
+
+              <div class="seat-legend">
+                <span class="legend-item"><span class="legend-box legend-available"></span> Available</span>
+                <span class="legend-item"><span class="legend-box legend-selected"></span> Selected</span>
+                <span class="legend-item"><span class="legend-box legend-booked"></span> Booked</span>
+              </div>
+            </div>
+
+            <div class="amenity-list" style="justify-content: center; margin-top: 18px;">
+              {% for amenity in item.amenities %}
+                <span class="amenity-chip">{{ amenity }}</span>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Sticky Booking Summary & Form -->
+          <div class="card summary-card">
+            <h2 style="margin: 0 0 14px; color: var(--brand-dark);">Trip Summary</h2>
+
+            <form id="bus-booking-form" method="POST" action="{{ url_for('book_bus', item_id=item.id) }}">
+              <input type="hidden" name="selected_seats" id="selected-seats-input" value="">
+
+              <div class="form-group" style="margin-bottom: 14px;">
+                <label for="travel_date">Travel Date</label>
+                <input type="date" id="travel_date" name="travel_date" class="form-control" value="{{ travel_date }}" required>
+              </div>
+
+              <div class="summary-row">
+                <span class="label">Operator</span>
+                <strong>{{ item.provider_name }}</strong>
+              </div>
+              <div class="summary-row">
+                <span class="label">Route</span>
+                <strong>{{ item.origin }} → {{ item.destination }}</strong>
+              </div>
+              <div class="summary-row">
+                <span class="label">Departure</span>
+                <strong>{{ item.departure }} ({{ item.duration }})</strong>
+              </div>
+              <div class="summary-row">
+                <span class="label">Fare per Seat</span>
+                <strong>{{ item.price | inr }}</strong>
+              </div>
+              <div class="summary-row" style="flex-direction: column; align-items: flex-start; gap: 8px;">
+                <span class="label">Selected Seats (<span id="selected-seat-count">0</span>)</span>
+                <div id="selected-seat-chips" class="seat-chips">
+                  <span class="inline-note">No seats selected yet.</span>
+                </div>
+              </div>
+
+              <div class="summary-total">
+                <span style="font-weight: 700; color: var(--text-muted);">Total Fare</span>
+                <span class="amount" id="total-price-display">₹0</span>
+              </div>
+
+              <div id="seat-feedback" class="inline-feedback" role="alert"></div>
+
+              {% if current_user %}
+                <button type="submit" id="confirm-bus-btn" class="btn btn-primary btn-lg btn-block" style="margin-top: 10px;" disabled>
+                  Confirm Bus Booking
+                </button>
+                <p class="inline-note" style="text-align: center;">
+                  Saved to DynamoDB <code>Bookings</code> + instant SNS email alert.
+                </p>
+              {% else %}
+                <a href="{{ url_for('login', next=request.full_path if request.query_string else request.path) }}" class="btn btn-brand btn-lg btn-block" style="margin-top: 10px;">
+                  Sign In to Confirm Booking
+                </a>
+                <p class="inline-note" style="text-align: center;">
+                  Previewing seats as guest. Sign in before submitting.
+                </p>
+              {% endif %}
+            </form>
+
+            <div style="margin-top: 14px; text-align: center;">
+              <a href="{{ url_for('search', travel_type='bus', origin=item.origin, destination=item.destination, travel_date=travel_date) }}" class="btn btn-outline btn-sm">← Back to Bus Results</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>TravelGo AWS</strong> · Unified Cloud Travel Booking Platform</div>
+      <div>&copy; {{ current_year }} TravelGo AWS</div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/seats.js') }}"></script>
+</body>
+</html>
