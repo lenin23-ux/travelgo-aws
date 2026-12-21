@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TravelGo AWS — Unified Travel Booking{% endblock %}</title>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("travelgo-theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark">T</span>
+        <span>TravelGo</span>
+        <span class="brand-badge">AWS</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        {% set ep = request.endpoint %}
+        {% set active_mode = travel_type if travel_type is defined else (item.travel_type if item is defined else '') %}
+
+        <a href="{{ url_for('index') }}" class="nav-link {% if ep == 'index' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('search', travel_type='bus') }}" class="nav-link {% if ep == 'book_bus' or (ep in ('search', 'book_item') and active_mode == 'bus') %}active{% endif %}">Buses</a>
+        <a href="{{ url_for('search', travel_type='train') }}" class="nav-link {% if ep in ('search', 'book_item') and active_mode == 'train' %}active{% endif %}">Trains</a>
+        <a href="{{ url_for('search', travel_type='flight') }}" class="nav-link {% if ep in ('search', 'book_item') and active_mode == 'flight' %}active{% endif %}">Flights</a>
+        <a href="{{ url_for('search', travel_type='hotel', hotel_category='all') }}" class="nav-link {% if ep in ('search', 'book_item') and active_mode == 'hotel' %}active{% endif %}">Hotels</a>
+
+        {% if current_user %}
+          <a href="{{ url_for('my_bookings') }}" class="nav-link {% if ep in ('my_bookings', 'booking_summary') %}active{% endif %}">My Bookings</a>
+          <div class="nav-user">
+            <span>Hi, <strong>{{ current_user.full_name }}</strong></span>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
+          </div>
+        {% else %}
+          <a href="{{ url_for('login', next=request.path) if ep in ('book_bus', 'book_item') else url_for('login') }}" class="btn btn-outline btn-sm">Login</a>
+          <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Register</a>
+        {% endif %}
+
+        <button
+          type="button"
+          id="theme-toggle"
+          class="theme-toggle"
+          aria-label="Toggle dark mode"
+          aria-pressed="false"
+          title="Switch to dark mode"
+        >
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% block header_banner %}{% endblock %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container flash-stack">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>TravelGo AWS</strong> · Unified Cloud Travel Booking Platform</div>
+      <div>&copy; {{ current_year }} TravelGo AWS · Built with Flask, boto3, DynamoDB &amp; SNS</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const btn = document.getElementById("theme-toggle");
+      if (!btn) return;
+
+      function syncButton(isDark) {
+        btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+        btn.setAttribute("title", isDark ? "Switch to light mode" : "Switch to dark mode");
+      }
+
+      syncButton(document.documentElement.getAttribute("data-theme") === "dark");
+
+      btn.addEventListener("click", function () {
+        const isDark = document.documentElement.getAttribute("data-theme") !== "dark";
+        if (isDark) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+        }
+        try {
+          localStorage.setItem("travelgo-theme", isDark ? "dark" : "light");
+        } catch (e) {}
+        syncButton(isDark);
+      });
+    })();
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

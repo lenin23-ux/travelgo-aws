@@ -1,88 +1,48 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Create Account — TravelGo AWS</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-  <header class="navbar">
-    <div class="container navbar-inner">
-      <a href="{{ url_for('index') }}" class="brand">
-        <span class="brand-mark">T</span>
-        <span>TravelGo</span>
-        <span class="brand-badge">AWS</span>
-      </a>
-      <nav class="nav-links">
-        <a href="{{ url_for('index') }}" class="nav-link">Home</a>
-        <a href="{{ url_for('search', travel_type='all') }}" class="nav-link">Explore</a>
-        <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">Login</a>
-      </nav>
-    </div>
-  </header>
+{% extends "base.html" %}
+{% block title %}Create Account — TravelGo AWS{% endblock %}
 
-  <main>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="container flash-stack">
-          {% for category, message in messages %}
-            <div class="alert alert-{{ category }}">{{ message }}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
-    {% endwith %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Create your account</h1>
+    <p class="lead">Sign up to book buses, trains, flights, and hotels with real-time SNS confirmations.</p>
 
-    <div class="auth-wrap">
-      <div class="auth-card">
-        <h1>Create your account</h1>
-        <p class="lead">Sign up to book buses, trains, flights, and hotels with real-time SNS confirmations.</p>
-
-        <form method="POST" action="{{ url_for('register') }}" class="auth-form">
-          <div class="form-group">
-            <label for="full_name">Full Name</label>
-            <input type="text" id="full_name" name="full_name" class="form-control" placeholder="e.g. Aarav Sharma" value="{{ form.get('full_name', '') if form else '' }}" required>
-          </div>
-
-          <div class="form-group">
-            <label for="email">Email Address</label>
-            <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" value="{{ form.get('email', '') if form else '' }}" required>
-          </div>
-
-          <div class="form-group">
-            <label for="phone">Phone Number</label>
-            <input type="tel" id="phone" name="phone" class="form-control" placeholder="+91 98765 43210" value="{{ form.get('phone', '') if form else '' }}" required>
-          </div>
-
-          <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" class="form-control" placeholder="Minimum 8 characters" minlength="8" required>
-          </div>
-
-          <div class="form-group">
-            <label for="confirm_password">Confirm Password</label>
-            <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Re-enter your password" minlength="8" required>
-          </div>
-
-          <button type="submit" class="btn btn-primary btn-lg btn-block">Create Account</button>
-        </form>
-
-        <p class="inline-note" style="margin-top: 12px; text-align: center;">
-          Stored securely in DynamoDB table <code>Users</code> (key: <code>Email</code>) using salted password hashes.
-        </p>
-
-        <div class="auth-footer">
-          Already have an account? <a href="{{ url_for('login') }}"><strong>Sign in</strong></a>
-        </div>
+    <form method="POST" action="{{ url_for('register') }}" class="auth-form">
+      <div class="form-group">
+        <label for="full_name">Full Name</label>
+        <input type="text" id="full_name" name="full_name" class="form-control" placeholder="e.g. Aarav Sharma" value="{{ form.get('full_name', '') if form else '' }}" required>
       </div>
-    </div>
-  </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div><strong>TravelGo AWS</strong> · Unified Cloud Travel Booking Platform</div>
-      <div>&copy; {{ current_year }} TravelGo AWS</div>
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" value="{{ form.get('email', '') if form else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" name="phone" class="form-control" placeholder="+91 98765 43210" value="{{ form.get('phone', '') if form else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" class="form-control" placeholder="Minimum 8 characters" minlength="8" required>
+      </div>
+
+      <div class="form-group">
+        <label for="confirm_password">Confirm Password</label>
+        <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Re-enter your password" minlength="8" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block">Create Account</button>
+    </form>
+
+    <p class="inline-note" style="margin-top: 12px; text-align: center;">
+      Stored securely in DynamoDB table <code>Users</code> (key: <code>Email</code>) using salted password hashes.
+    </p>
+
+    <div class="auth-footer">
+      Already have an account? <a href="{{ url_for('login') }}"><strong>Sign in</strong></a>
     </div>
-  </footer>
-</body>
-</html>
+  </div>
+</div>
+{% endblock %}

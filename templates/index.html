@@ -1,243 +1,193 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TravelGo AWS — Unified Bus, Train, Flight &amp; Hotel Booking</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-  <header class="navbar">
-    <div class="container navbar-inner">
-      <a href="{{ url_for('index') }}" class="brand">
-        <span class="brand-mark">T</span>
-        <span>TravelGo</span>
-        <span class="brand-badge">AWS</span>
-      </a>
-      <nav class="nav-links">
-        <a href="{{ url_for('index') }}" class="nav-link active">Home</a>
-        <a href="{{ url_for('search', travel_type='bus') }}" class="nav-link">Buses</a>
-        <a href="{{ url_for('search', travel_type='train') }}" class="nav-link">Trains</a>
-        <a href="{{ url_for('search', travel_type='flight') }}" class="nav-link">Flights</a>
-        <a href="{{ url_for('search', travel_type='hotel', hotel_category='all') }}" class="nav-link">Hotels</a>
-        {% if current_user %}
-          <a href="{{ url_for('my_bookings') }}" class="nav-link">My Bookings</a>
-          <div class="nav-user">
-            <span>Hi, <strong>{{ current_user.full_name }}</strong></span>
-            <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
-          </div>
-        {% else %}
-          <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">Login</a>
-          <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Register</a>
-        {% endif %}
-      </nav>
+{% extends "base.html" %}
+{% block title %}TravelGo AWS — Unified Bus, Train, Flight &amp; Hotel Booking{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <span class="hero-eyebrow">Powered by Amazon EC2 · DynamoDB · SNS</span>
+    <h1>One simple search for every bus, train, flight, and stay.</h1>
+    <p>Compare verified routes and hotels across India with interactive bus seat selection, instant DynamoDB confirmations, and real-time Amazon SNS email alerts.</p>
+
+    <div class="search-card">
+      <div class="mode-tabs" role="tablist" aria-label="Travel mode">
+        <button type="button" class="mode-tab active" data-mode="bus" role="tab" aria-selected="true">🚌 Buses ({{ catalog_counts.bus }})</button>
+        <button type="button" class="mode-tab" data-mode="train" role="tab" aria-selected="false">🚆 Trains ({{ catalog_counts.train }})</button>
+        <button type="button" class="mode-tab" data-mode="flight" role="tab" aria-selected="false">✈️ Flights ({{ catalog_counts.flight }})</button>
+        <button type="button" class="mode-tab" data-mode="hotel" role="tab" aria-selected="false">🏨 Hotels ({{ catalog_counts.hotel }})</button>
+        <button type="button" class="mode-tab" data-mode="all" role="tab" aria-selected="false">🌐 All Options</button>
+      </div>
+
+      <form action="{{ url_for('search') }}" method="GET" class="search-grid" id="unified-search-form">
+        <input type="hidden" name="travel_type" id="travel-type-input" value="bus">
+
+        <div class="form-group" id="origin-group">
+          <label for="origin">From</label>
+          <input type="text" id="origin" name="origin" class="form-control" placeholder="e.g. Hyderabad, Mumbai">
+        </div>
+
+        <div class="form-group">
+          <label for="destination" id="destination-label">To</label>
+          <input type="text" id="destination" name="destination" class="form-control" placeholder="e.g. Bengaluru, Delhi">
+        </div>
+
+        <div class="form-group">
+          <label for="travel_date" id="date-label">Travel Date</label>
+          <input type="date" id="travel_date" name="travel_date" class="form-control" value="{{ default_date }}">
+        </div>
+
+        <div class="form-group hidden" id="hotel-category-group">
+          <label for="hotel_category">Hotel Category</label>
+          <select id="hotel_category" name="hotel_category" class="form-control">
+            <option value="all">All Hotels</option>
+            <option value="luxury">Luxury (5-Star)</option>
+            <option value="budget">Budget (Value)</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="travel-hint-group">
+          <label for="quick-tip">Quick Filter</label>
+          <input type="text" id="quick-tip" class="form-control" value="Instant confirmation" readonly>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg">Search Now</button>
+      </form>
     </div>
-  </header>
+  </div>
+</section>
 
-  <main>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="container flash-stack">
-          {% for category, message in messages %}
-            <div class="alert alert-{{ category }}">{{ message }}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
-    {% endwith %}
-
-    <section class="hero">
-      <div class="container">
-        <span class="hero-eyebrow">Powered by Amazon EC2 · DynamoDB · SNS</span>
-        <h1>One simple search for every bus, train, flight, and stay.</h1>
-        <p>Compare verified routes and hotels across India with interactive bus seat selection, instant DynamoDB confirmations, and real-time Amazon SNS email alerts.</p>
-
-        <div class="search-card">
-          <div class="mode-tabs" role="tablist" aria-label="Travel mode">
-            <button type="button" class="mode-tab active" data-mode="bus" role="tab" aria-selected="true">🚌 Buses ({{ catalog_counts.bus }})</button>
-            <button type="button" class="mode-tab" data-mode="train" role="tab" aria-selected="false">🚆 Trains ({{ catalog_counts.train }})</button>
-            <button type="button" class="mode-tab" data-mode="flight" role="tab" aria-selected="false">✈️ Flights ({{ catalog_counts.flight }})</button>
-            <button type="button" class="mode-tab" data-mode="hotel" role="tab" aria-selected="false">🏨 Hotels ({{ catalog_counts.hotel }})</button>
-            <button type="button" class="mode-tab" data-mode="all" role="tab" aria-selected="false">🌐 All Options</button>
-          </div>
-
-          <form action="{{ url_for('search') }}" method="GET" class="search-grid" id="unified-search-form">
-            <input type="hidden" name="travel_type" id="travel-type-input" value="bus">
-
-            <div class="form-group" id="origin-group">
-              <label for="origin">From</label>
-              <input type="text" id="origin" name="origin" class="form-control" placeholder="e.g. Hyderabad, Mumbai">
-            </div>
-
-            <div class="form-group">
-              <label for="destination" id="destination-label">To</label>
-              <input type="text" id="destination" name="destination" class="form-control" placeholder="e.g. Bengaluru, Delhi">
-            </div>
-
-            <div class="form-group">
-              <label for="travel_date" id="date-label">Travel Date</label>
-              <input type="date" id="travel_date" name="travel_date" class="form-control" value="{{ default_date }}">
-            </div>
-
-            <div class="form-group hidden" id="hotel-category-group">
-              <label for="hotel_category">Hotel Category</label>
-              <select id="hotel_category" name="hotel_category" class="form-control">
-                <option value="all">All Hotels</option>
-                <option value="luxury">Luxury (5-Star)</option>
-                <option value="budget">Budget (Value)</option>
-              </select>
-            </div>
-
-            <div class="form-group" id="travel-hint-group">
-              <label for="quick-tip">Quick Filter</label>
-              <input type="text" id="quick-tip" class="form-control" value="Instant confirmation" readonly>
-            </div>
-
-            <button type="submit" class="btn btn-primary btn-lg">Search Now</button>
-          </form>
-        </div>
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Popular Routes &amp; Picks</h2>
+        <p>Jump straight into high-demand buses, trains, flights, and stays.</p>
       </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Popular Routes &amp; Picks</h2>
-            <p>Jump straight into high-demand buses, trains, flights, and stays.</p>
-          </div>
-          <a href="{{ url_for('search', travel_type='all') }}" class="btn btn-outline btn-sm">View All Results →</a>
-        </div>
-
-        <div class="grid-4">
-          {% for route in popular_routes %}
-            <a href="{{ url_for('search', travel_type=route.type, origin=route.origin, destination=route.destination, hotel_category=route.get('category', 'all'), travel_date=default_date) }}" class="card route-card">
-              <div>
-                <span class="badge badge-{{ route.type }}">{{ route.type }}</span>
-              </div>
-              <div class="route-title">
-                {% if route.type == 'hotel' %}
-                  {{ route.destination }} Hotels
-                {% else %}
-                  {{ route.origin }} → {{ route.destination }}
-                {% endif %}
-              </div>
-              <div class="route-meta">{{ route.label }}</div>
-              <div style="margin-top: auto; padding-top: 8px;">
-                <span class="price-tag">{{ route.price | inr }}</span>
-                <span class="price-unit">{% if route.type == 'hotel' %}/ night{% else %}onwards{% endif %}</span>
-              </div>
-            </a>
-          {% endfor %}
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-tight">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Explore Hotels by Category</h2>
-            <p>Switch seamlessly between 5-star Luxury resorts and smart Budget stays.</p>
-          </div>
-          <div class="filter-group">
-            <a href="{{ url_for('search', travel_type='hotel', hotel_category='all') }}" class="pill">All Hotels</a>
-            <a href="{{ url_for('search', travel_type='hotel', hotel_category='luxury') }}" class="pill">Luxury</a>
-            <a href="{{ url_for('search', travel_type='hotel', hotel_category='budget') }}" class="pill">Budget</a>
-          </div>
-        </div>
-
-        <div class="grid-4">
-          {% for hotel in featured_hotels %}
-            <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span class="badge badge-{{ hotel.category }}">{{ hotel.category }}</span>
-                <span style="font-size: 0.85rem; font-weight: 800; color: var(--brand-dark);">★ {{ hotel.rating }}</span>
-              </div>
-              <div class="route-title">{{ hotel.provider_name }}</div>
-              <div class="route-meta">{{ hotel.destination }} · {{ hotel.subtitle }}</div>
-              <div style="margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                  <span class="price-tag" style="font-size: 1.12rem;">{{ hotel.price | inr }}</span>
-                  <span class="price-unit">/night</span>
-                </div>
-                <a href="{{ url_for('book_item', travel_type='hotel', item_id=hotel.id, travel_date=default_date) }}" class="btn btn-brand btn-sm">Book</a>
-              </div>
-            </div>
-          {% endfor %}
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-tight">
-      <div class="container">
-        <div class="grid-3">
-          <div class="card">
-            <h3 style="margin: 0 0 6px; color: var(--brand-dark);">Interactive Bus Seat Map</h3>
-            <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">Pick exact seats from <strong>A1–D4</strong> with live availability, passenger counts, and instant INR fare totals.</p>
-          </div>
-          <div class="card">
-            <h3 style="margin: 0 0 6px; color: var(--brand-dark);">DynamoDB &amp; IAM Role Security</h3>
-            <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">Backed by exact <code>Users</code> and <code>Bookings</code> tables via EC2 IAM Role <code>TravelGoEC2Role</code> — zero hardcoded keys.</p>
-          </div>
-          <div class="card">
-            <h3 style="margin: 0 0 6px; color: var(--brand-dark);">Real-Time SNS Email Alerts</h3>
-            <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">Every <strong>CONFIRMED</strong> and <strong>CANCELLED</strong> booking triggers an immediate Amazon SNS notification.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div><strong>TravelGo AWS</strong> · Unified Cloud Travel Booking Platform</div>
-      <div>&copy; {{ current_year }} TravelGo AWS · Built with Flask, boto3, DynamoDB &amp; SNS</div>
+      <a href="{{ url_for('search', travel_type='all') }}" class="btn btn-outline btn-sm">View All Results →</a>
     </div>
-  </footer>
 
-  <script>
-    (function () {
-      const tabs = document.querySelectorAll(".mode-tab");
-      const modeInput = document.getElementById("travel-type-input");
-      const originGroup = document.getElementById("origin-group");
-      const destLabel = document.getElementById("destination-label");
-      const destInput = document.getElementById("destination");
-      const dateLabel = document.getElementById("date-label");
-      const hotelCatGroup = document.getElementById("hotel-category-group");
-      const tipGroup = document.getElementById("travel-hint-group");
+    <div class="grid-4">
+      {% for route in popular_routes %}
+        <a href="{{ url_for('search', travel_type=route.type, origin=route.origin, destination=route.destination, hotel_category=route.get('category', 'all'), travel_date=default_date) }}" class="card route-card">
+          <div>
+            <span class="badge badge-{{ route.type }}">{{ route.type }}</span>
+          </div>
+          <div class="route-title">
+            {% if route.type == 'hotel' %}
+              {{ route.destination }} Hotels
+            {% else %}
+              {{ route.origin }} → {{ route.destination }}
+            {% endif %}
+          </div>
+          <div class="route-meta">{{ route.label }}</div>
+          <div style="margin-top: auto; padding-top: 8px;">
+            <span class="price-tag">{{ route.price | inr }}</span>
+            <span class="price-unit">{% if route.type == 'hotel' %}/ night{% else %}onwards{% endif %}</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
 
-      function setMode(mode) {
-        modeInput.value = mode;
-        tabs.forEach(function (t) {
-          const active = t.dataset.mode === mode;
-          t.classList.toggle("active", active);
-          t.setAttribute("aria-selected", active ? "true" : "false");
-        });
+<section class="section section-tight">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Explore Hotels by Category</h2>
+        <p>Switch seamlessly between 5-star Luxury resorts and smart Budget stays.</p>
+      </div>
+      <div class="filter-group">
+        <a href="{{ url_for('search', travel_type='hotel', hotel_category='all') }}" class="pill">All Hotels</a>
+        <a href="{{ url_for('search', travel_type='hotel', hotel_category='luxury') }}" class="pill">Luxury</a>
+        <a href="{{ url_for('search', travel_type='hotel', hotel_category='budget') }}" class="pill">Budget</a>
+      </div>
+    </div>
 
-        const isHotel = mode === "hotel";
-        originGroup.classList.toggle("hidden", isHotel);
-        hotelCatGroup.classList.toggle("hidden", !isHotel);
-        tipGroup.classList.toggle("hidden", isHotel);
+    <div class="grid-4">
+      {% for hotel in featured_hotels %}
+        <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-{{ hotel.category }}">{{ hotel.category }}</span>
+            <span class="rating-text">★ {{ hotel.rating }}</span>
+          </div>
+          <div class="route-title">{{ hotel.provider_name }}</div>
+          <div class="route-meta">{{ hotel.destination }} · {{ hotel.subtitle }}</div>
+          <div style="margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <span class="price-tag" style="font-size: 1.12rem;">{{ hotel.price | inr }}</span>
+              <span class="price-unit">/night</span>
+            </div>
+            <a href="{{ url_for('book_item', travel_type='hotel', item_id=hotel.id, travel_date=default_date) }}" class="btn btn-brand btn-sm">Book</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
 
-        if (isHotel) {
-          destLabel.textContent = "City / Hotel";
-          destInput.placeholder = "e.g. Udaipur, Goa, Mumbai";
-          dateLabel.textContent = "Check-in Date";
-        } else {
-          destLabel.textContent = "To";
-          destInput.placeholder = "e.g. Bengaluru, Delhi";
-          dateLabel.textContent = "Travel Date";
-        }
-      }
+<section class="section section-tight">
+  <div class="container">
+    <div class="grid-3">
+      <div class="card">
+        <h3 style="margin: 0 0 6px;">Interactive Bus Seat Map</h3>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">Pick exact seats from <strong>A1–D4</strong> with live availability, passenger counts, and instant INR fare totals.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin: 0 0 6px;">DynamoDB &amp; IAM Role Security</h3>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">Backed by exact <code>Users</code> and <code>Bookings</code> tables via EC2 IAM Role <code>TravelGoEC2Role</code> — zero hardcoded keys.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin: 0 0 6px;">Real-Time SNS Email Alerts</h3>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">Every <strong>CONFIRMED</strong> and <strong>CANCELLED</strong> booking triggers an immediate Amazon SNS notification.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
 
-      tabs.forEach(function (tab) {
-        tab.addEventListener("click", function () {
-          setMode(tab.dataset.mode);
-        });
+{% block scripts %}
+<script>
+  (function () {
+    const tabs = document.querySelectorAll(".mode-tab");
+    const modeInput = document.getElementById("travel-type-input");
+    const originGroup = document.getElementById("origin-group");
+    const destLabel = document.getElementById("destination-label");
+    const destInput = document.getElementById("destination");
+    const dateLabel = document.getElementById("date-label");
+    const hotelCatGroup = document.getElementById("hotel-category-group");
+    const tipGroup = document.getElementById("travel-hint-group");
+
+    function setMode(mode) {
+      modeInput.value = mode;
+      tabs.forEach(function (t) {
+        const active = t.dataset.mode === mode;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", active ? "true" : "false");
       });
 
-      setMode("bus");
-    })();
-  </script>
-</body>
-</html>
+      const isHotel = mode === "hotel";
+      originGroup.classList.toggle("hidden", isHotel);
+      hotelCatGroup.classList.toggle("hidden", !isHotel);
+      tipGroup.classList.toggle("hidden", isHotel);
+
+      if (isHotel) {
+        destLabel.textContent = "City / Hotel";
+        destInput.placeholder = "e.g. Udaipur, Goa, Mumbai";
+        dateLabel.textContent = "Check-in Date";
+      } else {
+        destLabel.textContent = "To";
+        destInput.placeholder = "e.g. Bengaluru, Delhi";
+        dateLabel.textContent = "Travel Date";
+      }
+    }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        setMode(tab.dataset.mode);
+      });
+    });
+
+    setMode("bus");
+  })();
+</script>
+{% endblock %}

@@ -1,144 +1,97 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Bookings — TravelGo AWS</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-  <header class="navbar">
-    <div class="container navbar-inner">
-      <a href="{{ url_for('index') }}" class="brand">
-        <span class="brand-mark">T</span>
-        <span>TravelGo</span>
-        <span class="brand-badge">AWS</span>
-      </a>
-      <nav class="nav-links">
-        <a href="{{ url_for('index') }}" class="nav-link">Home</a>
-        <a href="{{ url_for('search', travel_type='bus') }}" class="nav-link">Buses</a>
-        <a href="{{ url_for('search', travel_type='train') }}" class="nav-link">Trains</a>
-        <a href="{{ url_for('search', travel_type='flight') }}" class="nav-link">Flights</a>
-        <a href="{{ url_for('search', travel_type='hotel', hotel_category='all') }}" class="nav-link">Hotels</a>
-        <a href="{{ url_for('my_bookings') }}" class="nav-link active">My Bookings</a>
-        {% if current_user %}
-          <div class="nav-user">
-            <span>Hi, <strong>{{ current_user.full_name }}</strong></span>
-            <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
-          </div>
-        {% endif %}
-      </nav>
-    </div>
-  </header>
+{% extends "base.html" %}
+{% block title %}My Bookings — TravelGo AWS{% endblock %}
 
-  <main>
-    <section class="results-header">
-      <div class="container">
-        <h1>My Bookings</h1>
-        <p>Booking history fetched live from DynamoDB table <code>Bookings</code> for <strong>{{ current_user.email if current_user else '' }}</strong>.</p>
+{% block header_banner %}
+<section class="results-header">
+  <div class="container">
+    <h1>My Bookings</h1>
+    <p>Booking history fetched live from DynamoDB table <code>Bookings</code> for <strong>{{ current_user.email if current_user else '' }}</strong>.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<section class="section section-tight">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num">{{ stats.total }}</div>
+        <div class="stat-label">Total Bookings</div>
       </div>
-    </section>
+      <div class="stat-card">
+        <div class="stat-num" style="color: var(--success);">{{ stats.confirmed }}</div>
+        <div class="stat-label">Confirmed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color: var(--danger);">{{ stats.cancelled }}</div>
+        <div class="stat-label">Cancelled</div>
+      </div>
+    </div>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="container flash-stack">
-          {% for category, message in messages %}
-            <div class="alert alert-{{ category }}">{{ message }}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
-    {% endwith %}
+    {% if bookings %}
+      <div class="result-stack">
+        {% for b in bookings %}
+          <article class="card booking-item">
+            <div>
+              <div class="result-top">
+                <span class="badge badge-{{ b.travel_type }}">{{ b.travel_type }}</span>
+                {% if b.hotel_category and b.hotel_category != 'N/A' %}
+                  <span class="badge badge-{{ b.hotel_category }}">{{ b.hotel_category }}</span>
+                {% endif %}
+                {% if b.status == 'CONFIRMED' %}
+                  <span class="badge badge-confirmed">CONFIRMED</span>
+                {% else %}
+                  <span class="badge badge-cancelled">CANCELLED</span>
+                {% endif %}
+                <span style="font-family: Consolas, monospace; font-size: 0.84rem; font-weight: 700; color: var(--text-muted);">{{ b['Booking ID'] }}</span>
+              </div>
 
-    <section class="section section-tight">
-      <div class="container">
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-num">{{ stats.total }}</div>
-            <div class="stat-label">Total Bookings</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-num" style="color: var(--success);">{{ stats.confirmed }}</div>
-            <div class="stat-label">Confirmed</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-num" style="color: var(--danger);">{{ stats.cancelled }}</div>
-            <div class="stat-label">Cancelled</div>
-          </div>
-        </div>
+              <h2 class="result-title">{{ b.provider_name }}</h2>
 
-        {% if bookings %}
-          <div class="result-stack">
-            {% for b in bookings %}
-              <article class="card booking-item">
-                <div>
-                  <div class="result-top">
-                    <span class="badge badge-{{ b.travel_type }}">{{ b.travel_type }}</span>
-                    {% if b.hotel_category and b.hotel_category != 'N/A' %}
-                      <span class="badge badge-{{ b.hotel_category }}">{{ b.hotel_category }}</span>
-                    {% endif %}
-                    {% if b.status == 'CONFIRMED' %}
-                      <span class="badge badge-confirmed">CONFIRMED</span>
-                    {% else %}
-                      <span class="badge badge-cancelled">CANCELLED</span>
-                    {% endif %}
-                    <span style="font-family: Consolas, monospace; font-size: 0.84rem; font-weight: 700; color: var(--text-muted);">{{ b['Booking ID'] }}</span>
-                  </div>
+              <div class="result-route" style="margin-top: 6px;">
+                {% if b.travel_type == 'hotel' %}
+                  <span>📍 {{ b.destination }}</span>
+                {% else %}
+                  <span>{{ b.origin }}</span>
+                  <span class="arrow">→</span>
+                  <span>{{ b.destination }}</span>
+                {% endif %}
+              </div>
 
-                  <h2 class="result-title">{{ b.provider_name }}</h2>
+              <div class="inline-note">
+                Date: <strong>{{ b.travel_date }}</strong> ·
+                Selection: <strong>{{ b.selected_seats }}</strong> ·
+                Guests/Pax: <strong>{{ b.guests_or_passengers }}</strong> ·
+                Booked: {{ b.created_at | short_dt }}
+              </div>
+            </div>
 
-                  <div class="result-route" style="margin-top: 6px;">
-                    {% if b.travel_type == 'hotel' %}
-                      <span>📍 {{ b.destination }}</span>
-                    {% else %}
-                      <span>{{ b.origin }}</span>
-                      <span class="arrow">→</span>
-                      <span>{{ b.destination }}</span>
-                    {% endif %}
-                  </div>
-
-                  <div class="inline-note">
-                    Date: <strong>{{ b.travel_date }}</strong> ·
-                    Selection: <strong>{{ b.selected_seats }}</strong> ·
-                    Guests/Pax: <strong>{{ b.guests_or_passengers }}</strong> ·
-                    Booked: {{ b.created_at | short_dt }}
-                  </div>
-                </div>
-
-                <div class="result-price-col">
-                  <div class="price-tag">{{ b.total_price | inr }}</div>
-                  <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end;">
-                    <a href="{{ url_for('booking_summary', booking_id=b['Booking ID']) }}" class="btn btn-brand btn-sm">View Summary</a>
-                    {% if b.status == 'CONFIRMED' %}
-                      <form method="POST" action="{{ url_for('cancel_booking', booking_id=b['Booking ID']) }}" onsubmit="return confirm('Cancel booking {{ b['Booking ID'] }}?');">
-                        <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
-                      </form>
-                    {% endif %}
-                  </div>
-                </div>
-              </article>
-            {% endfor %}
-          </div>
+            <div class="result-price-col">
+              <div class="price-tag">{{ b.total_price | inr }}</div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end;">
+                <a href="{{ url_for('booking_summary', booking_id=b['Booking ID']) }}" class="btn btn-brand btn-sm">View Summary</a>
+                {% if b.status == 'CONFIRMED' %}
+                  <form method="POST" action="{{ url_for('cancel_booking', booking_id=b['Booking ID']) }}" onsubmit="return confirm('Cancel booking {{ b['Booking ID'] }}?');">
+                    <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        {% if db_error %}
+          <h3>Could not connect to DynamoDB</h3>
+          <p>Ensure your EC2 instance has IAM Role <code>TravelGoEC2Role</code> attached and the <code>Bookings</code> table exists.</p>
         {% else %}
-          <div class="empty-state">
-            {% if db_error %}
-              <h3>Could not connect to DynamoDB</h3>
-              <p>Ensure your EC2 instance has IAM Role <code>TravelGoEC2Role</code> attached and the <code>Bookings</code> table exists.</p>
-            {% else %}
-              <h3>No bookings yet</h3>
-              <p>Start exploring buses, trains, flights, and luxury or budget hotels across India.</p>
-            {% endif %}
-            <a href="{{ url_for('index') }}" class="btn btn-primary">Search Travel Options</a>
-          </div>
+          <h3>No bookings yet</h3>
+          <p>Start exploring buses, trains, flights, and luxury or budget hotels across India.</p>
         {% endif %}
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Search Travel Options</a>
       </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div><strong>TravelGo AWS</strong> · Unified Cloud Travel Booking Platform</div>
-      <div>&copy; {{ current_year }} TravelGo AWS</div>
-    </div>
-  </footer>
-</body>
-</html>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
