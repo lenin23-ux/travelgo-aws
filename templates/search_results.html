@@ -6,12 +6,12 @@
   <div class="container">
     <h1>
       {% if travel_type == 'all' or not travel_type %}
-        All Travel &amp; Stay Options
+      All Travel &amp; Stay Options
       {% elif travel_type == 'hotel' %}
-        Hotels
-        {% if hotel_category == 'luxury' %}— Luxury{% elif hotel_category == 'budget' %}— Budget{% endif %}
+      Hotels
+      {% if hotel_category == 'luxury' %}— Luxury{% elif hotel_category == 'budget' %}— Budget{% endif %}
       {% else %}
-        {{ travel_type | title }} Results
+      {{ travel_type | title }} Results
       {% endif %}
     </h1>
     <p>
@@ -31,22 +31,30 @@
     <div class="filter-bar">
       <div class="filter-group">
         <span class="filter-label">Mode:</span>
-        <a href="{{ url_for('search', travel_type='all', origin=origin, destination=destination, travel_date=travel_date, hotel_category=hotel_category) }}" class="pill {% if travel_type == 'all' or not travel_type %}active{% endif %}">All</a>
-        <a href="{{ url_for('search', travel_type='bus', origin=origin, destination=destination, travel_date=travel_date) }}" class="pill {% if travel_type == 'bus' %}active{% endif %}">🚌 Buses</a>
-        <a href="{{ url_for('search', travel_type='train', origin=origin, destination=destination, travel_date=travel_date) }}" class="pill {% if travel_type == 'train' %}active{% endif %}">🚆 Trains</a>
-        <a href="{{ url_for('search', travel_type='flight', origin=origin, destination=destination, travel_date=travel_date) }}" class="pill {% if travel_type == 'flight' %}active{% endif %}">✈️ Flights</a>
-        <a href="{{ url_for('search', travel_type='hotel', destination=destination, travel_date=travel_date, hotel_category=hotel_category) }}" class="pill {% if travel_type == 'hotel' %}active{% endif %}">🏨 Hotels</a>
+        <a href="{{ url_for('search', travel_type='all', origin=origin, destination=destination, travel_date=travel_date, hotel_category=hotel_category) }}"
+          class="pill {% if travel_type == 'all' or not travel_type %}active{% endif %}">All</a>
+        <a href="{{ url_for('search', travel_type='bus', origin=origin, destination=destination, travel_date=travel_date) }}"
+          class="pill {% if travel_type == 'bus' %}active{% endif %}">🚌 Buses</a>
+        <a href="{{ url_for('search', travel_type='train', origin=origin, destination=destination, travel_date=travel_date) }}"
+          class="pill {% if travel_type == 'train' %}active{% endif %}">🚆 Trains</a>
+        <a href="{{ url_for('search', travel_type='flight', origin=origin, destination=destination, travel_date=travel_date) }}"
+          class="pill {% if travel_type == 'flight' %}active{% endif %}">✈️ Flights</a>
+        <a href="{{ url_for('search', travel_type='hotel', destination=destination, travel_date=travel_date, hotel_category=hotel_category) }}"
+          class="pill {% if travel_type == 'hotel' %}active{% endif %}">🏨 Hotels</a>
       </div>
 
       <div class="filter-group" aria-label="Hotel category filters">
         <span class="filter-label">Hotel Filter:</span>
-        <a href="{{ url_for('search', travel_type='hotel', destination=destination, travel_date=travel_date, hotel_category='all') }}" class="pill {% if travel_type == 'hotel' and hotel_category == 'all' %}active{% endif %}">
+        <a href="{{ url_for('search', travel_type='hotel', destination=destination, travel_date=travel_date, hotel_category='all') }}"
+          class="pill {% if travel_type == 'hotel' and hotel_category == 'all' %}active{% endif %}">
           All ({{ hotel_counts.all }})
         </a>
-        <a href="{{ url_for('search', travel_type='hotel', destination=destination, travel_date=travel_date, hotel_category='luxury') }}" class="pill pill-luxury {% if hotel_category == 'luxury' %}active{% endif %}">
+        <a href="{{ url_for('search', travel_type='hotel', destination=destination, travel_date=travel_date, hotel_category='luxury') }}"
+          class="pill pill-luxury {% if hotel_category == 'luxury' %}active{% endif %}">
           Luxury ({{ hotel_counts.luxury }})
         </a>
-        <a href="{{ url_for('search', travel_type='hotel', destination=destination, travel_date=travel_date, hotel_category='budget') }}" class="pill pill-budget {% if hotel_category == 'budget' %}active{% endif %}">
+        <a href="{{ url_for('search', travel_type='hotel', destination=destination, travel_date=travel_date, hotel_category='budget') }}"
+          class="pill pill-budget {% if hotel_category == 'budget' %}active{% endif %}">
           Budget ({{ hotel_counts.budget }})
         </a>
       </div>
@@ -58,27 +66,29 @@
         <div class="form-group">
           <label for="f_type">Travel Mode</label>
           <select id="f_type" name="travel_type" class="form-control">
-            <option value="all" {% if travel_type == 'all' %}selected{% endif %}>All Modes</option>
-            <option value="bus" {% if travel_type == 'bus' %}selected{% endif %}>Bus</option>
-            <option value="train" {% if travel_type == 'train' %}selected{% endif %}>Train</option>
-            <option value="flight" {% if travel_type == 'flight' %}selected{% endif %}>Flight</option>
-            <option value="hotel" {% if travel_type == 'hotel' %}selected{% endif %}>Hotel</option>
+            <option value="all" {% if travel_type=='all' %}selected{% endif %}>All Modes</option>
+            <option value="bus" {% if travel_type=='bus' %}selected{% endif %}>Bus</option>
+            <option value="train" {% if travel_type=='train' %}selected{% endif %}>Train</option>
+            <option value="flight" {% if travel_type=='flight' %}selected{% endif %}>Flight</option>
+            <option value="hotel" {% if travel_type=='hotel' %}selected{% endif %}>Hotel</option>
           </select>
         </div>
         <div class="form-group">
           <label for="f_origin">From</label>
-          <input type="text" id="f_origin" name="origin" class="form-control" value="{{ origin }}" placeholder="Any origin">
+          <input type="text" id="f_origin" name="origin" class="form-control" value="{{ origin }}"
+            placeholder="Any origin">
         </div>
         <div class="form-group">
           <label for="f_dest">To / City</label>
-          <input type="text" id="f_dest" name="destination" class="form-control" value="{{ destination }}" placeholder="Any destination">
+          <input type="text" id="f_dest" name="destination" class="form-control" value="{{ destination }}"
+            placeholder="Any destination">
         </div>
         <div class="form-group">
           <label for="f_hcat">Hotel Category</label>
           <select id="f_hcat" name="hotel_category" class="form-control">
-            <option value="all" {% if hotel_category == 'all' %}selected{% endif %}>All</option>
-            <option value="luxury" {% if hotel_category == 'luxury' %}selected{% endif %}>Luxury</option>
-            <option value="budget" {% if hotel_category == 'budget' %}selected{% endif %}>Budget</option>
+            <option value="all" {% if hotel_category=='all' %}selected{% endif %}>All</option>
+            <option value="luxury" {% if hotel_category=='luxury' %}selected{% endif %}>Luxury</option>
+            <option value="budget" {% if hotel_category=='budget' %}selected{% endif %}>Budget</option>
           </select>
         </div>
         <input type="hidden" name="travel_date" value="{{ travel_date }}">
@@ -87,69 +97,94 @@
     </div>
 
     {% if results %}
-      <div class="result-stack">
-        {% for item in results %}
-          <article class="card result-card">
-            <div>
-              <div class="result-top">
-                <span class="badge badge-{{ item.travel_type }}">{{ item.travel_type }}</span>
-                {% if item.travel_type == 'hotel' %}
-                  <span class="badge badge-{{ item.category }}">{{ item.category }}</span>
-                {% endif %}
-                <span class="badge badge-rating">★ {{ item.rating }}</span>
-                <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700;">ID: {{ item.id }}</span>
-              </div>
+    <div class="result-stack">
+      {% for item in results %}
+      <article class="card result-card">
+        <div class="result-card-media-wrap">
+          <div class="result-media">
+            {% if item.travel_type == 'bus' %}
+            <img src="{{ url_for('static', filename='images/bus.jpg') }}" alt="{{ item.provider_name }} Bus"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/hero-banner.jpg') }}';">
+            {% elif item.travel_type == 'train' %}
+            <img src="{{ url_for('static', filename='images/train.jpg') }}" alt="{{ item.provider_name }} Train"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/hero-banner.jpg') }}';">
+            {% elif item.travel_type == 'flight' %}
+            <img src="{{ url_for('static', filename='images/flight.jpg') }}" alt="{{ item.provider_name }} Flight"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/hero-banner.jpg') }}';">
+            {% else %}
+            <img src="{{ url_for('static', filename='images/hotel.jpg') }}" alt="{{ item.provider_name }} Hotel"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/hero-banner.jpg') }}';">
+            {% endif %}
+          </div>
 
-              <h2 class="result-title">{{ item.provider_name }}</h2>
-              <p class="result-subtitle">{{ item.subtitle }}</p>
-
+          <div>
+            <div class="result-top">
+              <span class="badge badge-{{ item.travel_type }}">{{ item.travel_type }}</span>
               {% if item.travel_type == 'hotel' %}
-                <div class="result-route">
-                  <span>📍 {{ item.destination }}</span>
-                  <span style="font-size: 0.86rem; color: var(--text-muted); font-weight: 600;">{{ item.address }}</span>
-                </div>
-                <div class="inline-note">{{ item.departure }} · {{ item.arrival }}</div>
-              {% else %}
-                <div class="result-route">
-                  <span>{{ item.origin }} ({{ item.departure }})</span>
-                  <span class="arrow">─── {{ item.duration }} ───►</span>
-                  <span>{{ item.destination }} ({{ item.arrival }})</span>
-                </div>
+              <span class="badge badge-{{ item.category }}">{{ item.category }}</span>
               {% endif %}
-
-              <div class="amenity-list">
-                {% for amenity in item.amenities %}
-                  <span class="amenity-chip">{{ amenity }}</span>
-                {% endfor %}
-              </div>
+              <span class="badge badge-rating">★ {{ item.rating }}</span>
+              <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700;">ID: {{ item.id }}</span>
             </div>
 
-            <div class="result-price-col">
-              <div>
-                <div class="price-tag">{{ item.price | inr }}</div>
-                <div class="price-unit">
-                  {% if item.travel_type == 'hotel' %}per night{% else %}per passenger{% endif %}
-                </div>
-              </div>
-              {% if item.travel_type == 'bus' %}
-                <a href="{{ url_for('book_bus', item_id=item.id, travel_date=travel_date) }}" class="btn btn-primary">
-                  Select Seats (A1–D4)
-                </a>
-              {% else %}
-                <a href="{{ url_for('book_item', travel_type=item.travel_type, item_id=item.id, travel_date=travel_date) }}" class="btn btn-primary">
-                  Book Now
-                </a>
-              {% endif %}
+            <h2 class="result-title">{{ item.provider_name }}</h2>
+            <p class="result-subtitle">{{ item.subtitle }}</p>
+
+            {% if item.travel_type == 'hotel' %}
+            <div class="result-route">
+              <span>📍 {{ item.destination }}</span>
+              <span style="font-size: 0.86rem; color: var(--text-muted); font-weight: 600;">{{ item.address }}</span>
             </div>
-          </article>
-        {% endfor %}
-      </div>
+            <div class="inline-note">{{ item.departure }} · {{ item.arrival }}</div>
+            {% else %}
+            <div class="result-route">
+              <span>{{ item.origin }} ({{ item.departure }})</span>
+              <span class="arrow">─── {{ item.duration }} ───►</span>
+              <span>{{ item.destination }} ({{ item.arrival }})</span>
+            </div>
+            {% endif %}
+
+            <div class="amenity-list">
+              {% for amenity in item.amenities %}
+              <span class="amenity-chip">{{ amenity }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="result-price-col">
+          <div>
+            <div class="price-tag">{{ item.price | inr }}</div>
+            <div class="price-unit">
+              {% if item.travel_type == 'hotel' %}per night{% else %}per passenger{% endif %}
+            </div>
+          </div>
+          {% if item.travel_type == 'bus' %}
+          <a href="{{ url_for('book_bus', item_id=item.id, travel_date=travel_date) }}" class="btn btn-primary">
+            Select Seats (A1–D4)
+          </a>
+          {% else %}
+          <a href="{{ url_for('book_item', travel_type=item.travel_type, item_id=item.id, travel_date=travel_date) }}"
+            class="btn btn-primary">
+            Book Now
+          </a>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
     {% else %}
-      <div class="empty-state">
-        <h3>No matching options found</h3>
-        <p>Try clearing the origin/destination filter or switching the hotel category filter back to <strong>All</strong>.</p>
-        <a href="{{ url_for('search', travel_type=travel_type or 'all', hotel_category='all', travel_date=travel_date) }}" class="btn btn-brand">Show All Available Options</a>
-      </div>
+    <div class="empty-state">
+      <h3>No matching options found</h3>
+      <p>Try clearing the origin/destination filter or switching the hotel category filter back to <strong>All</strong>.
+      </p>
+      <a href="{{ url_for('search', travel_type=travel_type or 'all', hotel_category='all', travel_date=travel_date) }}"
+        class="btn btn-brand">Show All Available Options</a>
+    </div>
     {% endif %}
   </div>
 </section>

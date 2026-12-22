@@ -1997,3 +1997,41 @@ header {
   margin: 0;
   opacity: 0.8;
 }
+
+/* Search Result Card Photo Thumbnail */
+.result-card-media-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 1.25rem;
+}
+
+.result-media {
+  flex: 0 0 190px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(148, 163, 184, 0.15);
+}
+
+.result-media img {
+  width: 100%;
+  height: 100%;
+  min-height: 145px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.result-card:hover .result-media img {
+  transform: scale(1.04);
+}
+
+@media (max-width: 768px) {
+  .result-card-media-wrap {
+    flex-direction: column;
+  }
+
+  .result-media {
+    flex: none;
+    height: 165px;
+  }
+}
