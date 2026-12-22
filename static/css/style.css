@@ -103,6 +103,11 @@
   --shadow-sm: 0 2px 8px rgba(10, 46, 82, 0.06);
   --shadow: 0 10px 28px rgba(10, 46, 82, 0.09);
   --shadow-lg: 0 18px 46px rgba(10, 46, 82, 0.14);
+  --card-glow-shadow: 0 16px 34px rgba(15, 76, 129, 0.16), 0 0 0 1px rgba(13, 124, 168, 0.18);
+  --btn-primary-glow: 0 10px 24px rgba(255, 107, 53, 0.38);
+  --btn-brand-glow: 0 8px 20px rgba(15, 76, 129, 0.3);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   --max-width: 1180px;
 }
 
@@ -204,6 +209,9 @@
   --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
   --shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
   --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.5);
+  --card-glow-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 24px rgba(56, 189, 248, 0.16);
+  --btn-primary-glow: 0 10px 24px rgba(255, 122, 69, 0.36);
+  --btn-brand-glow: 0 8px 20px rgba(47, 122, 197, 0.38);
 }
 
 *, *::before, *::after {
@@ -352,6 +360,7 @@ code {
 
 /* ---------- Dark Mode Icon Toggle ---------- */
 .theme-toggle {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -365,14 +374,19 @@ code {
   color: var(--toggle-color);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  overflow: hidden;
+  transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s var(--ease-smooth), box-shadow 0.22s ease, color 0.22s ease;
 }
 
 .theme-toggle:hover {
   background: var(--toggle-hover-bg);
   border-color: var(--brand-light);
-  transform: translateY(-1px);
-  box-shadow: 0 3px 10px rgba(15, 76, 129, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(15, 76, 129, 0.22);
+}
+
+.theme-toggle:active {
+  transform: scale(0.92);
 }
 
 .theme-toggle:focus-visible {
@@ -380,20 +394,42 @@ code {
   box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.4);
 }
 
+.theme-toggle .theme-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transition: transform 0.38s var(--ease-pop), opacity 0.25s ease;
+  will-change: transform, opacity;
+}
+
 .theme-toggle .icon-moon {
-  display: block;
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(0deg) scale(1);
 }
 
 .theme-toggle .icon-sun {
-  display: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(90deg) scale(0.45);
 }
 
 [data-theme="dark"] .theme-toggle .icon-moon {
-  display: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-90deg) scale(0.45);
 }
 
 [data-theme="dark"] .theme-toggle .icon-sun {
-  display: block;
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(0deg) scale(1);
+}
+
+.theme-toggle.is-toggling {
+  animation: togglePulse 0.36s var(--ease-pop);
+}
+
+@keyframes togglePulse {
+  0%   { transform: scale(1) rotate(0deg); }
+  45%  { transform: scale(0.88) rotate(18deg); }
+  100% { transform: scale(1) rotate(0deg); }
 }
 
 /* ---------- Buttons ---------- */
@@ -408,18 +444,18 @@ code {
   font-size: 0.93rem;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.2s var(--ease-smooth), background 0.18s ease, box-shadow 0.2s var(--ease-smooth), border-color 0.18s ease;
   font-family: inherit;
   white-space: nowrap;
 }
 
-.btn:hover {
+.btn:hover:not(:disabled) {
   text-decoration: none;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
-.btn:active {
-  transform: translateY(0);
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .btn:disabled {
@@ -436,6 +472,7 @@ code {
 
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
+  box-shadow: var(--btn-primary-glow);
 }
 
 .btn-brand {
@@ -445,6 +482,7 @@ code {
 
 .btn-brand:hover:not(:disabled) {
   background: var(--brand-dark);
+  box-shadow: var(--btn-brand-glow);
 }
 
 .btn-outline {
@@ -587,14 +625,19 @@ code {
   font-weight: 700;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.2s var(--ease-smooth), background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.2s var(--ease-smooth);
   font-family: inherit;
 }
 
 .mode-tab:hover {
   border-color: var(--brand-light);
   color: var(--heading);
+  transform: translateY(-2px);
   text-decoration: none;
+}
+
+.mode-tab:active {
+  transform: scale(0.97);
 }
 
 .mode-tab.active {
@@ -733,15 +776,24 @@ code {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.2s ease;
   color: inherit;
 }
 
-.route-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow);
+.route-card:hover,
+.grid-4 > .card:hover,
+.grid-3 > .card:hover,
+.stat-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--card-glow-shadow);
   border-color: var(--card-hover-border);
   text-decoration: none;
+}
+
+.grid-4 > .card,
+.grid-3 > .card,
+.stat-card {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.2s ease;
 }
 
 .route-title {
@@ -873,13 +925,21 @@ code {
   color: var(--text-muted);
   font-size: 0.86rem;
   font-weight: 700;
-  transition: all 0.14s ease;
+  transition: transform 0.2s var(--ease-smooth), background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.2s var(--ease-smooth);
+  display: inline-flex;
+  align-items: center;
 }
 
 .pill:hover {
   border-color: var(--brand-light);
   color: var(--heading);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
   text-decoration: none;
+}
+
+.pill:active {
+  transform: scale(0.97);
 }
 
 .pill.active {
@@ -905,12 +965,13 @@ code {
   grid-template-columns: 1fr auto;
   gap: 20px;
   align-items: center;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
 }
 
 .result-card:hover {
+  transform: translateY(-6px);
   border-color: var(--card-hover-border);
-  box-shadow: var(--shadow);
+  box-shadow: var(--card-glow-shadow);
 }
 
 .result-stack {
@@ -1087,7 +1148,7 @@ code {
   font-weight: 800;
   font-size: 0.92rem;
   cursor: pointer;
-  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  transition: transform 0.2s var(--ease-pop), background 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease, color 0.18s ease;
   font-family: inherit;
   position: relative;
 }
@@ -1104,16 +1165,31 @@ code {
   opacity: 0.28;
 }
 
-.seat-btn:hover:not(.booked) {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(34, 197, 94, 0.25);
+.seat-btn:hover:not(.booked):not(:disabled) {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 6px 14px rgba(34, 197, 94, 0.28);
+}
+
+.seat-btn:active:not(.booked):not(:disabled) {
+  transform: scale(0.92);
 }
 
 .seat-btn.selected {
   background: var(--seat-sel-bg);
   border-color: var(--seat-sel-border);
   color: var(--seat-sel-text);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.38);
+  animation: seatPop 0.28s var(--ease-pop);
+}
+
+.seat-btn.seat-pop {
+  animation: seatPop 0.26s var(--ease-pop);
+}
+
+@keyframes seatPop {
+  0%   { transform: scale(0.9); }
+  55%  { transform: scale(1.1); }
+  100% { transform: scale(1); }
 }
 
 .seat-btn.booked {
@@ -1167,6 +1243,7 @@ code {
   border-radius: 999px;
   font-size: 0.84rem;
   font-weight: 800;
+  animation: seatPop 0.24s var(--ease-pop);
 }
 
 /* ---------- Summary & Checkout Panel ---------- */
@@ -1312,6 +1389,13 @@ code {
   grid-template-columns: 1fr auto;
   gap: 16px;
   align-items: center;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.2s ease;
+}
+
+.booking-item:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--card-glow-shadow);
+  border-color: var(--card-hover-border);
 }
 
 .empty-state {
@@ -1370,6 +1454,125 @@ code {
 
 .total-highlight {
   color: var(--heading);
+}
+
+/* ---------- Entrance & Scroll Animations ---------- */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-eyebrow {
+  animation: fadeSlideUp 0.45s var(--ease-smooth) backwards;
+}
+
+.hero h1 {
+  animation: fadeSlideUp 0.52s var(--ease-smooth) 0.06s backwards;
+}
+
+.hero p {
+  animation: fadeSlideUp 0.52s var(--ease-smooth) 0.12s backwards;
+}
+
+.search-card {
+  animation: fadeSlideUp 0.58s var(--ease-smooth) 0.18s backwards;
+}
+
+.results-header .container {
+  animation: fadeSlideUp 0.45s var(--ease-smooth) backwards;
+}
+
+.flash-stack .alert {
+  animation: fadeSlideUp 0.38s var(--ease-smooth) backwards;
+}
+
+.filter-bar,
+.auth-card,
+.ticket-card,
+.booking-layout > *,
+.empty-state {
+  animation: fadeSlideUp 0.48s var(--ease-smooth) 0.05s backwards;
+}
+
+.grid-4 > .card,
+.grid-3 > .card,
+.result-stack > .card,
+.stats-grid > .stat-card {
+  animation: fadeSlideUp 0.48s var(--ease-smooth) backwards;
+}
+
+.grid-4 > .card:nth-child(1),
+.grid-3 > .card:nth-child(1),
+.result-stack > .card:nth-child(1),
+.stats-grid > .stat-card:nth-child(1) { animation-delay: 0.04s; }
+
+.grid-4 > .card:nth-child(2),
+.grid-3 > .card:nth-child(2),
+.result-stack > .card:nth-child(2),
+.stats-grid > .stat-card:nth-child(2) { animation-delay: 0.1s; }
+
+.grid-4 > .card:nth-child(3),
+.grid-3 > .card:nth-child(3),
+.result-stack > .card:nth-child(3),
+.stats-grid > .stat-card:nth-child(3) { animation-delay: 0.16s; }
+
+.grid-4 > .card:nth-child(4),
+.result-stack > .card:nth-child(4) { animation-delay: 0.22s; }
+
+.result-stack > .card:nth-child(5) { animation-delay: 0.26s; }
+.result-stack > .card:nth-child(n+6) { animation-delay: 0.3s; }
+
+/* Optional JS scroll-reveal state (only applied when JS adds .reveal-ready) */
+html.reveal-ready .scroll-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.52s var(--ease-smooth), transform 0.52s var(--ease-smooth);
+}
+
+html.reveal-ready .scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------- Reduced Motion Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html.reveal-ready .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .route-card:hover,
+  .result-card:hover,
+  .booking-item:hover,
+  .grid-4 > .card:hover,
+  .grid-3 > .card:hover,
+  .stat-card:hover,
+  .btn:hover:not(:disabled),
+  .btn:active:not(:disabled),
+  .mode-tab:hover,
+  .mode-tab:active,
+  .pill:hover,
+  .pill:active,
+  .seat-btn:hover:not(.booked):not(:disabled),
+  .seat-btn:active:not(.booked):not(:disabled),
+  .theme-toggle:hover,
+  .theme-toggle:active {
+    transform: none !important;
+  }
 }
 
 /* ---------- Print ---------- */
