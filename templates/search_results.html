@@ -102,23 +102,19 @@
       <article class="card result-card">
         <div class="result-card-media-wrap">
           <div class="result-media">
+            {% set num = loop.cycle('1', '2', '3', '4') %}
             {% if item.travel_type == 'bus' %}
-            <img src="{{ url_for('static', filename='images/bus.jpg') }}" alt="{{ item.provider_name }} Bus"
-              loading="lazy"
-              onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/hero-banner.jpg') }}';">
+            {% set img_path = 'images/bus/bus' ~ num ~ '.jpg' %}
             {% elif item.travel_type == 'train' %}
-            <img src="{{ url_for('static', filename='images/train.jpg') }}" alt="{{ item.provider_name }} Train"
-              loading="lazy"
-              onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/hero-banner.jpg') }}';">
+            {% set img_path = 'images/train/train' ~ num ~ '.jpg' %}
             {% elif item.travel_type == 'flight' %}
-            <img src="{{ url_for('static', filename='images/flight.jpg') }}" alt="{{ item.provider_name }} Flight"
-              loading="lazy"
-              onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/hero-banner.jpg') }}';">
+            {% set img_path = 'images/plane/plane' ~ num ~ '.jpg' %}
             {% else %}
-            <img src="{{ url_for('static', filename='images/hotel.jpg') }}" alt="{{ item.provider_name }} Hotel"
-              loading="lazy"
-              onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/hero-banner.jpg') }}';">
+            {% set img_path = 'images/hotel/hotel' ~ num ~ '.jpg' %}
             {% endif %}
+
+            <img src="{{ url_for('static', filename=img_path) }}" alt="{{ item.provider_name }}" loading="lazy"
+              onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/hero-banner.jpg') }}';">
           </div>
 
           <div>
