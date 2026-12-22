@@ -214,11 +214,14 @@
   --btn-brand-glow: 0 8px 20px rgba(47, 122, 197, 0.38);
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -338,7 +341,8 @@ code {
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-.nav-link:hover, .nav-link.active {
+.nav-link:hover,
+.nav-link.active {
   background: var(--nav-hover-bg);
   color: var(--heading);
   text-decoration: none;
@@ -427,9 +431,17 @@ code {
 }
 
 @keyframes togglePulse {
-  0%   { transform: scale(1) rotate(0deg); }
-  45%  { transform: scale(0.88) rotate(18deg); }
-  100% { transform: scale(1) rotate(0deg); }
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+
+  45% {
+    transform: scale(0.88) rotate(18deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
 }
 
 /* ---------- Buttons ---------- */
@@ -541,10 +553,29 @@ code {
   gap: 10px;
 }
 
-.alert-success { background: var(--success-bg); color: var(--success); border-color: var(--success-border); }
-.alert-danger  { background: var(--danger-bg);  color: var(--danger);  border-color: var(--danger-border); }
-.alert-warning { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-border); }
-.alert-info    { background: var(--info-bg);    color: var(--info);    border-color: var(--info-border); }
+.alert-success {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success-border);
+}
+
+.alert-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+.alert-warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: var(--warning-border);
+}
+
+.alert-info {
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: var(--info-border);
+}
 
 /* ---------- Hero & Unified Search ---------- */
 .hero {
@@ -762,7 +793,8 @@ code {
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.card h2, .card h3 {
+.card h2,
+.card h3 {
   color: var(--heading);
 }
 
@@ -781,8 +813,8 @@ code {
 }
 
 .route-card:hover,
-.grid-4 > .card:hover,
-.grid-3 > .card:hover,
+.grid-4>.card:hover,
+.grid-3>.card:hover,
 .stat-card:hover {
   transform: translateY(-6px);
   box-shadow: var(--card-glow-shadow);
@@ -790,8 +822,8 @@ code {
   text-decoration: none;
 }
 
-.grid-4 > .card,
-.grid-3 > .card,
+.grid-4>.card,
+.grid-3>.card,
 .stat-card {
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.2s ease;
 }
@@ -838,15 +870,54 @@ code {
   letter-spacing: 0.04em;
 }
 
-.badge-bus       { background: var(--badge-bus-bg);    color: var(--badge-bus-text); }
-.badge-train     { background: var(--badge-train-bg);  color: var(--badge-train-text); }
-.badge-flight    { background: var(--badge-flight-bg); color: var(--badge-flight-text); }
-.badge-hotel     { background: var(--badge-hotel-bg);  color: var(--badge-hotel-text); }
-.badge-rating    { background: var(--badge-rating-bg); color: var(--badge-rating-text); }
-.badge-luxury    { background: var(--luxury-bg);       color: var(--luxury); border: 1px solid var(--luxury-border); }
-.badge-budget    { background: var(--budget-bg);       color: var(--budget); border: 1px solid var(--budget-border); }
-.badge-confirmed { background: var(--success-bg);      color: var(--success); border: 1px solid var(--success-border); }
-.badge-cancelled { background: var(--danger-bg);       color: var(--danger);  border: 1px solid var(--danger-border); }
+.badge-bus {
+  background: var(--badge-bus-bg);
+  color: var(--badge-bus-text);
+}
+
+.badge-train {
+  background: var(--badge-train-bg);
+  color: var(--badge-train-text);
+}
+
+.badge-flight {
+  background: var(--badge-flight-bg);
+  color: var(--badge-flight-text);
+}
+
+.badge-hotel {
+  background: var(--badge-hotel-bg);
+  color: var(--badge-hotel-text);
+}
+
+.badge-rating {
+  background: var(--badge-rating-bg);
+  color: var(--badge-rating-text);
+}
+
+.badge-luxury {
+  background: var(--luxury-bg);
+  color: var(--luxury);
+  border: 1px solid var(--luxury-border);
+}
+
+.badge-budget {
+  background: var(--budget-bg);
+  color: var(--budget);
+  border: 1px solid var(--budget-border);
+}
+
+.badge-confirmed {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-border);
+}
+
+.badge-cancelled {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+}
 
 .amenity-list {
   display: flex;
@@ -1187,9 +1258,17 @@ code {
 }
 
 @keyframes seatPop {
-  0%   { transform: scale(0.9); }
-  55%  { transform: scale(1.1); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0.9);
+  }
+
+  55% {
+    transform: scale(1.1);
+  }
+
+  100% {
+    transform: scale(1);
+  }
 }
 
 .seat-btn.booked {
@@ -1224,9 +1303,20 @@ code {
   display: inline-block;
 }
 
-.legend-available { background: var(--seat-avail-bg); border: 2px solid var(--seat-avail-border); }
-.legend-selected  { background: var(--seat-sel-bg);   border: 2px solid var(--seat-sel-border); }
-.legend-booked    { background: var(--seat-booked-bg); border: 2px solid var(--seat-booked-border); }
+.legend-available {
+  background: var(--seat-avail-bg);
+  border: 2px solid var(--seat-avail-border);
+}
+
+.legend-selected {
+  background: var(--seat-sel-bg);
+  border: 2px solid var(--seat-sel-border);
+}
+
+.legend-booked {
+  background: var(--seat-booked-bg);
+  border: 2px solid var(--seat-booked-border);
+}
 
 .seat-chips {
   display: flex;
@@ -1462,6 +1552,7 @@ code {
     opacity: 0;
     transform: translateY(18px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -1495,38 +1586,51 @@ code {
 .filter-bar,
 .auth-card,
 .ticket-card,
-.booking-layout > *,
+.booking-layout>*,
 .empty-state {
   animation: fadeSlideUp 0.48s var(--ease-smooth) 0.05s backwards;
 }
 
-.grid-4 > .card,
-.grid-3 > .card,
-.result-stack > .card,
-.stats-grid > .stat-card {
+.grid-4>.card,
+.grid-3>.card,
+.result-stack>.card,
+.stats-grid>.stat-card {
   animation: fadeSlideUp 0.48s var(--ease-smooth) backwards;
 }
 
-.grid-4 > .card:nth-child(1),
-.grid-3 > .card:nth-child(1),
-.result-stack > .card:nth-child(1),
-.stats-grid > .stat-card:nth-child(1) { animation-delay: 0.04s; }
+.grid-4>.card:nth-child(1),
+.grid-3>.card:nth-child(1),
+.result-stack>.card:nth-child(1),
+.stats-grid>.stat-card:nth-child(1) {
+  animation-delay: 0.04s;
+}
 
-.grid-4 > .card:nth-child(2),
-.grid-3 > .card:nth-child(2),
-.result-stack > .card:nth-child(2),
-.stats-grid > .stat-card:nth-child(2) { animation-delay: 0.1s; }
+.grid-4>.card:nth-child(2),
+.grid-3>.card:nth-child(2),
+.result-stack>.card:nth-child(2),
+.stats-grid>.stat-card:nth-child(2) {
+  animation-delay: 0.1s;
+}
 
-.grid-4 > .card:nth-child(3),
-.grid-3 > .card:nth-child(3),
-.result-stack > .card:nth-child(3),
-.stats-grid > .stat-card:nth-child(3) { animation-delay: 0.16s; }
+.grid-4>.card:nth-child(3),
+.grid-3>.card:nth-child(3),
+.result-stack>.card:nth-child(3),
+.stats-grid>.stat-card:nth-child(3) {
+  animation-delay: 0.16s;
+}
 
-.grid-4 > .card:nth-child(4),
-.result-stack > .card:nth-child(4) { animation-delay: 0.22s; }
+.grid-4>.card:nth-child(4),
+.result-stack>.card:nth-child(4) {
+  animation-delay: 0.22s;
+}
 
-.result-stack > .card:nth-child(5) { animation-delay: 0.26s; }
-.result-stack > .card:nth-child(n+6) { animation-delay: 0.3s; }
+.result-stack>.card:nth-child(5) {
+  animation-delay: 0.26s;
+}
+
+.result-stack>.card:nth-child(n+6) {
+  animation-delay: 0.3s;
+}
 
 /* Optional JS scroll-reveal state (only applied when JS adds .reveal-ready) */
 html.reveal-ready .scroll-reveal {
@@ -1542,7 +1646,10 @@ html.reveal-ready .scroll-reveal.is-visible {
 
 /* ---------- Reduced Motion Accessibility ---------- */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
@@ -1558,8 +1665,8 @@ html.reveal-ready .scroll-reveal.is-visible {
   .route-card:hover,
   .result-card:hover,
   .booking-item:hover,
-  .grid-4 > .card:hover,
-  .grid-3 > .card:hover,
+  .grid-4>.card:hover,
+  .grid-3>.card:hover,
   .stat-card:hover,
   .btn:hover:not(:disabled),
   .btn:active:not(:disabled),
@@ -1577,11 +1684,26 @@ html.reveal-ready .scroll-reveal.is-visible {
 
 /* ---------- Print ---------- */
 @media print {
-  .navbar, .site-footer, .ticket-actions, .flash-stack, .theme-toggle {
+
+  .navbar,
+  .site-footer,
+  .ticket-actions,
+  .flash-stack,
+  .theme-toggle {
     display: none !important;
   }
-  body { background: #fff; color: #000; }
-  .ticket-card { box-shadow: none; border: 1px solid #999; background: #fff; color: #000; }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .ticket-card {
+    box-shadow: none;
+    border: 1px solid #999;
+    background: #fff;
+    color: #000;
+  }
 }
 
 /* ---------- Responsive ---------- */
@@ -1589,24 +1711,34 @@ html.reveal-ready .scroll-reveal.is-visible {
   .search-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .booking-layout {
     grid-template-columns: 1fr;
   }
+
   .summary-card {
     position: static;
   }
 }
 
 @media (max-width: 720px) {
-  .grid-3, .grid-2, .stats-grid, .detail-grid {
+
+  .grid-3,
+  .grid-2,
+  .stats-grid,
+  .detail-grid {
     grid-template-columns: 1fr;
   }
-  .result-card, .booking-item {
+
+  .result-card,
+  .booking-item {
     grid-template-columns: 1fr;
   }
+
   .result-price-col {
     border-left: none;
     border-top: 1px dashed var(--border);
@@ -1615,10 +1747,55 @@ html.reveal-ready .scroll-reveal.is-visible {
     align-items: flex-start;
     text-align: left;
   }
+
   .search-grid {
     grid-template-columns: 1fr;
   }
+
   .grid-4 {
     grid-template-columns: 1fr;
   }
+}
+
+/* --- Advanced Glassmorphism & Hero Glow Polish --- */
+.navbar,
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.85);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+[data-theme="dark"] .navbar,
+[data-theme="dark"] header {
+  background: rgba(11, 17, 32, 0.82);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+}
+
+.hero,
+.hero-section {
+  background-image: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.18), transparent 65%);
+}
+
+[data-theme="dark"] .hero,
+[data-theme="dark"] .hero-section {
+  background-image: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.16), rgba(249, 115, 22, 0.06) 45%, transparent 72%);
+}
+
+.card,
+.route-card,
+.result-card,
+.booking-card {
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 10px 28px -12px rgba(2, 6, 23, 0.35);
+}
+
+.card:hover,
+.route-card:hover,
+.result-card:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 18px 36px -12px rgba(14, 165, 233, 0.25);
 }
